@@ -1,274 +1,263 @@
 use std::io;
 
 // ==========================================
-// 1. FONCTIONS UTILITAIRES (100% manuelles)
+// 1. FUNCȚII UTILITARE (100% manuale)
 // ==========================================
 
-/// Ajoute des zéros à gauche pour atteindre `taille` caractères
-fn completer_gauche(s: &str, taille: usize) -> String {
-    let mut res = String::new();
-    let manquants = if s.len() < taille { taille - s.len() } else { 0 };
-    for _ in 0..manquants {
-        res.push('0');
+fn completeaza_stanga(s: &str, dimensiune: usize) -> String {
+    let mut rezultat = String::new();
+    let lipsa = if s.len() < dimensiune { dimensiune - s.len() } else { 0 };
+    for _ in 0..lipsa {
+        rezultat.push('0');
     }
-    res.push_str(s);
-    res
+    rezultat.push_str(s);
+    rezultat
 }
 
-/// Convertit un nombre décimal positif en binaire
-fn decimal_vers_binaire(mut n: u32) -> String {
+fn zecimal_in_binar(mut n: u32) -> String {
     if n == 0 {
         return "0".to_string();
     }
-    let mut bits = Vec::new();
+    let mut biti = Vec::new();
     while n > 0 {
         if n % 2 == 0 {
-            bits.push('0');
+            biti.push('0');
         } else {
-            bits.push('1');
+            biti.push('1');
         }
         n /= 2;
     }
-    let mut res = String::new();
-    for c in bits.into_iter().rev() {
-        res.push(c);
+    let mut rezultat = String::new();
+    for c in biti.into_iter().rev() {
+        rezultat.push(c);
     }
-    res
+    rezultat
 }
 
-/// Convertit une chaîne binaire en décimal
-fn binaire_vers_decimal(bin: &str) -> Result<u32, String> {
-    if bin.is_empty() {
-        return Err("Chaîne vide".to_string());
+fn binar_in_zecimal(binar: &str) -> Result<u32, String> {
+    if binar.is_empty() {
+        return Err("Șir gol".to_string());
     }
     let mut val: u32 = 0;
-    for c in bin.chars() {
+    for c in binar.chars() {
         if c == '0' {
             val = val * 2;
         } else if c == '1' {
             val = val * 2 + 1;
         } else {
-            return Err("Binaire invalide (0 et 1 uniquement)".to_string());
+            return Err("Binar invalid (doar 0 și 1)".to_string());
         }
     }
     Ok(val)
 }
 
-/// Convertit un décimal en hexadécimal
-fn decimal_vers_hexa(mut n: u32) -> String {
+fn zecimal_in_hexazecimal(mut n: u32) -> String {
     if n == 0 {
         return "0".to_string();
     }
-    let chiffres = ['0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'];
-    let mut res = Vec::new();
+    let cifre = ['0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'];
+    let mut rezultat = Vec::new();
     while n > 0 {
-        res.push(chiffres[(n % 16) as usize]);
+        rezultat.push(cifre[(n % 16) as usize]);
         n /= 16;
     }
-    let mut sortie = String::new();
-    for c in res.into_iter().rev() {
-        sortie.push(c);
+    let mut iesire = String::new();
+    for c in rezultat.into_iter().rev() {
+        iesire.push(c);
     }
-    sortie
+    iesire
 }
 
 // ==========================================
-// 2. C1, C2, BCD, EXCESS-3, GRAY
+// 2. C1, C2, BCD, EXCES-3, GRAY
 // ==========================================
 
-/// Complément à 1 sur 8 bits
-fn complement_a_1(bin: &str) -> String {
-    let padded = completer_gauche(bin, 8);
-    let mut res = String::new();
-    for c in padded.chars() {
-        if c == '0' { res.push('1'); } else { res.push('0'); }
+fn complement_1(binar: &str) -> String {
+    let completat = completeaza_stanga(binar, 8);
+    let mut rezultat = String::new();
+    for c in completat.chars() {
+        if c == '0' { rezultat.push('1'); } else { rezultat.push('0'); }
     }
-    res
+    rezultat
 }
 
-/// Complément à 2 sur 8 bits (C1 + 1)
-fn complement_a_2(bin: &str) -> String {
-    let c1 = complement_a_1(bin);
-    let mut bits: Vec<char> = c1.chars().collect();
-    let mut retenue = true;
-    for i in (0..bits.len()).rev() {
-        if retenue {
-            if bits[i] == '0' {
-                bits[i] = '1';
-                retenue = false;
+fn complement_2(binar: &str) -> String {
+    let c1 = complement_1(binar);
+    let mut biti: Vec<char> = c1.chars().collect();
+    let mut transport = true;
+    for i in (0..biti.len()).rev() {
+        if transport {
+            if biti[i] == '0' {
+                biti[i] = '1';
+                transport = false;
             } else {
-                bits[i] = '0';
+                biti[i] = '0';
             }
         }
     }
-    let mut res = String::new();
-    for c in bits {
-        res.push(c);
+    let mut rezultat = String::new();
+    for c in biti {
+        rezultat.push(c);
     }
-    res
+    rezultat
 }
 
-/// BCD : chaque chiffre décimal codé sur 4 bits
-fn decimal_vers_bcd(n: u32) -> String {
-    // On convertit d'abord n en chaîne de chiffres décimaux sans format!
-    let mut chiffres = Vec::new();
+fn zecimal_in_bcd(n: u32) -> String {
+    let mut cifre = Vec::new();
     let mut temp = n;
     if temp == 0 {
-        chiffres.push(0);
+        cifre.push(0);
     } else {
         while temp > 0 {
-            chiffres.push(temp % 10);
+            cifre.push(temp % 10);
             temp /= 10;
         }
-        chiffres.reverse();
+        cifre.reverse();
     }
 
-    let mut res = String::new();
-    for (i, d) in chiffres.iter().enumerate() {
-        let b = decimal_vers_binaire(*d);
-        let b4 = completer_gauche(&b, 4);
-        res.push_str(&b4);
-        if i < chiffres.len() - 1 {
-            res.push(' ');
+    let mut rezultat = String::new();
+    for (i, d) in cifre.iter().enumerate() {
+        let b = zecimal_in_binar(*d);
+        let b4 = completeaza_stanga(&b, 4);
+        rezultat.push_str(&b4);
+        if i < cifre.len() - 1 {
+            rezultat.push(' ');
         }
     }
-    res
+    rezultat
 }
 
-/// Excès-3 : BCD + 3 sur chaque chiffre
-fn decimal_vers_excess3(n: u32) -> String {
-    let mut chiffres = Vec::new();
+fn zecimal_in_exces3(n: u32) -> String {
+    let mut cifre = Vec::new();
     let mut temp = n;
     if temp == 0 {
-        chiffres.push(0);
+        cifre.push(0);
     } else {
         while temp > 0 {
-            chiffres.push(temp % 10);
+            cifre.push(temp % 10);
             temp /= 10;
         }
-        chiffres.reverse();
+        cifre.reverse();
     }
 
-    let mut res = String::new();
-    for (i, d) in chiffres.iter().enumerate() {
-        let b = decimal_vers_binaire(*d + 3);
-        let b4 = completer_gauche(&b, 4);
-        res.push_str(&b4);
-        if i < chiffres.len() - 1 {
-            res.push(' ');
+    let mut rezultat = String::new();
+    for (i, d) in cifre.iter().enumerate() {
+        let b = zecimal_in_binar(*d + 3);
+        let b4 = completeaza_stanga(&b, 4);
+        rezultat.push_str(&b4);
+        if i < cifre.len() - 1 {
+            rezultat.push(' ');
         }
     }
-    res
+    rezultat
 }
 
-/// Code Gray : binaire -> Gray
-fn binaire_vers_gray(bin: &str) -> Result<String, String> {
-    let mut chars = bin.chars();
-    let first = match chars.next() {
+fn binar_in_gray(binar: &str) -> Result<String, String> {
+    let mut caractere = binar.chars();
+    let primul = match caractere.next() {
         Some(c) => c,
-        None => return Err("Chaîne vide".to_string()),
+        None => return Err("Șir gol".to_string()),
     };
-    if first != '0' && first != '1' {
-        return Err("Binaire invalide".to_string());
+    if primul != '0' && primul != '1' {
+        return Err("Binar invalid".to_string());
     }
-    let mut res = String::new();
-    res.push(first);
-    let mut prev = first;
-    for c in chars {
+    let mut rezultat = String::new();
+    rezultat.push(primul);
+    let mut anterior = primul;
+    for c in caractere {
         if c != '0' && c != '1' {
-            return Err("Binaire invalide".to_string());
+            return Err("Binar invalid".to_string());
         }
-        if c != prev {
-            res.push('1');
+        if c != anterior {
+            rezultat.push('1');
         } else {
-            res.push('0');
+            rezultat.push('0');
         }
-        prev = c;
+        anterior = c;
     }
-    Ok(res)
+    Ok(rezultat)
 }
 
 // ==========================================
-// 3. MENU CLI
+// 3. MENIU CLI
 // ==========================================
 
 fn main() {
     loop {
-        println!("\n=== CONVERSIONS NUMÉRIQUES ===");
-        println!("1. Décimal -> Binaire");
-        println!("2. Binaire -> Décimal");
-        println!("3. Décimal -> Hexadécimal");
-        println!("4. Complément à 1 (binaire)");
-        println!("5. Complément à 2 (binaire)");
-        println!("6. Décimal -> BCD");
-        println!("7. Décimal -> Excès-3");
-        println!("8. Binaire -> Gray");
-        println!("0. Quitter");
-        print!("Votre choix : ");
+        println!("\n=== CONVERSII NUMERICE ===");
+        println!("1. Zecimal -> Binar");
+        println!("2. Binar -> Zecimal");
+        println!("3. Zecimal -> Hexazecimal");
+        println!("4. Complement față de 1 (binar)");
+        println!("5. Complement față de 2 (binar)");
+        println!("6. Zecimal -> BCD");
+        println!("7. Zecimal -> Exces-3");
+        println!("8. Binar -> Gray");
+        println!("0. Ieșire");
+        print!("Alegerea dvs.: ");
 
-        let mut choix = String::new();
-        io::stdin().read_line(&mut choix).unwrap();
-        let choix = choix.trim();
+        let mut alegere = String::new();
+        io::stdin().read_line(&mut alegere).unwrap();
+        let alegere = alegere.trim();
 
-        if choix == "0" {
-            println!("Au revoir !");
+        if alegere == "0" {
+            println!("La revedere!");
             break;
         }
 
-        match choix {
+        match alegere {
             "1" => {
-                let n = lire_entier("Entrez un nombre décimal : ");
-                println!("Résultat : {}", decimal_vers_binaire(n));
+                let n = citeste_intreg("Introduceți un număr zecimal: ");
+                println!("Rezultat: {}", zecimal_in_binar(n));
             }
             "2" => {
-                let b = lire_chaine("Entrez un binaire : ");
-                match binaire_vers_decimal(&b) {
-                    Ok(n) => println!("Résultat : {}", n),
-                    Err(e) => println!("Erreur : {}", e),
+                let b = citeste_sir("Introduceți un număr binar: ");
+                match binar_in_zecimal(&b) {
+                    Ok(n) => println!("Rezultat: {}", n),
+                    Err(e) => println!("Eroare: {}", e),
                 }
             }
             "3" => {
-                let n = lire_entier("Entrez un nombre décimal : ");
-                println!("Résultat : {}", decimal_vers_hexa(n));
+                let n = citeste_intreg("Introduceți un număr zecimal: ");
+                println!("Rezultat: {}", zecimal_in_hexazecimal(n));
             }
             "4" => {
-                let b = lire_chaine("Entrez un binaire (8 bits max) : ");
-                println!("C1 : {}", complement_a_1(&b));
+                let b = citeste_sir("Introduceți un binar (max 8 biți): ");
+                println!("C1: {}", complement_1(&b));
             }
             "5" => {
-                let b = lire_chaine("Entrez un binaire (8 bits max) : ");
-                println!("C2 : {}", complement_a_2(&b));
+                let b = citeste_sir("Introduceți un binar (max 8 biți): ");
+                println!("C2: {}", complement_2(&b));
             }
             "6" => {
-                let n = lire_entier("Entrez un nombre décimal : ");
-                println!("BCD : {}", decimal_vers_bcd(n));
+                let n = citeste_intreg("Introduceți un număr zecimal: ");
+                println!("BCD: {}", zecimal_in_bcd(n));
             }
             "7" => {
-                let n = lire_entier("Entrez un nombre décimal : ");
-                println!("Excès-3 : {}", decimal_vers_excess3(n));
+                let n = citeste_intreg("Introduceți un număr zecimal: ");
+                println!("Exces-3: {}", zecimal_in_exces3(n));
             }
             "8" => {
-                let b = lire_chaine("Entrez un binaire : ");
-                match binaire_vers_gray(&b) {
-                    Ok(g) => println!("Gray : {}", g),
-                    Err(e) => println!("Erreur : {}", e),
+                let b = citeste_sir("Introduceți un număr binar: ");
+                match binar_in_gray(&b) {
+                    Ok(g) => println!("Gray: {}", g),
+                    Err(e) => println!("Eroare: {}", e),
                 }
             }
-            _ => println!("Choix invalide."),
+            _ => println!("Alegere invalidă."),
         }
     }
 }
 
-fn lire_entier(prompt: &str) -> u32 {
+fn citeste_intreg(mesaj: &str) -> u32 {
     loop {
-        print!("{}", prompt);
+        print!("{}", mesaj);
         let mut s = String::new();
         io::stdin().read_line(&mut s).unwrap();
-        let trimmed = s.trim();
-        // On parse manuellement pour éviter toute conversion toute faite
+        let curatat = s.trim();
         let mut val: u32 = 0;
-        let mut ok = !trimmed.is_empty();
-        for c in trimmed.chars() {
+        let mut ok = !curatat.is_empty();
+        for c in curatat.chars() {
             if c >= '0' && c <= '9' {
                 val = val * 10 + (c as u32 - '0' as u32);
             } else {
@@ -279,12 +268,12 @@ fn lire_entier(prompt: &str) -> u32 {
         if ok {
             return val;
         }
-        println!("Veuillez entrer un entier positif valide.");
+        println!("Vă rugăm introduceți un număr întreg pozitiv valid.");
     }
 }
 
-fn lire_chaine(prompt: &str) -> String {
-    print!("{}", prompt);
+fn citeste_sir(mesaj: &str) -> String {
+    print!("{}", mesaj);
     let mut s = String::new();
     io::stdin().read_line(&mut s).unwrap();
     s.trim().to_string()

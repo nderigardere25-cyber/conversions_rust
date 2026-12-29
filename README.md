@@ -1,18 +1,18 @@
-\# Projet Conversions Numériques (Rust)
+\# Proiect Conversii Numerice (Rust)
 
 
 
-Projet individuel réalisé en Rust (interface CLI) pour la représentation et la conversion de nombres : binaire, décimal, hexadécimal, Complément à 1 (C1), Complément à 2 (C2), BCD, Excès-3 et code Gray.
+Proiect individual realizat în Rust (interfață CLI) pentru reprezentarea și conversia numerelor: binar, zecimal, hexazecimal, Complement față de 1 (C1), Complement față de 2 (C2), BCD, Exces-3 și cod Gray.
 
 
 
-\## Outil IA utilisé
+\## Model AI utilizat
 
-DeepSeek (modèle unique).
+DeepSeek (model unic).
 
 
 
-\## Prérequis
+\## Cerințe
 
 \- Rust (rustc, cargo)
 
@@ -20,7 +20,7 @@ DeepSeek (modèle unique).
 
 
 
-\## Compilation et exécution
+\## Compilare și rulare
 
 ```bash
 
